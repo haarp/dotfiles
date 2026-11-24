@@ -371,6 +371,7 @@ function sync-portage() {
 	lopri portpeek -a -r -z
 }
 # Automagically show changelogs of last emerge session
+# TODO: option for apt-based systems
 function changelogs() {
 	local num recent
 	# number of merges from arg/last emerge session
@@ -404,7 +405,8 @@ function changelogs() {
 					echo "${fg[b]}$(basename "$dir"):${fg[b]}"
 					git -C "$dir" log --color -- "$name" 2>/dev/null
 				done
-			) <(
+			) \
+			<(
 				echo "${fg[b]}Gentoo:${fg[x]}"
 				git -C "/var/db/repos/gentoo/" log --color -- "$name" 2>/dev/null
 			) \
