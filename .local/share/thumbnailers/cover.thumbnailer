@@ -4,4 +4,4 @@ Encoding=UTF-8
 Type=X-Thumbnailer
 Name=Cover Thumbnailer
 MimeType=audio/mpeg;audio/mp4;audio/ogg;
-Exec=bash -c '~/bin/thumbnailer "$@"' _ %i %o %s %u cover
+Exec=bash -c '~/.local/bin/thumbnailer "$@"' _ %i %o %s %u cover

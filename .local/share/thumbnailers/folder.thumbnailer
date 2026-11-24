@@ -4,4 +4,4 @@ Encoding=UTF-8
 Type=X-Thumbnailer
 Name=Folder Thumbnailer
 MimeType=inode/directory;
-Exec=bash -c '~/bin/thumbnailer "$@"' _ %i %o %s %u folder
+Exec=bash -c '~/.local/bin/thumbnailer "$@"' _ %i %o %s %u folder

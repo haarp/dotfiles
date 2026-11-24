@@ -1,0 +1,7 @@
+[Thumbnailer Entry]
+Version=1.0
+Encoding=UTF-8
+Type=X-Thumbnailer
+Name=Gimp Thumbnailer
+MimeType=image/x-xcf
+Exec=bash -c '~/.local/bin/thumbnailer "$@"' _ %i %o %s %u gimp
