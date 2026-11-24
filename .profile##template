@@ -54,9 +54,8 @@ export QT_BEARER_POLL_TIMEOUT=-1
 # also chattr +i the fucking Nextcloud_sync.log, QT_LOGGING_RULES doesn't affect it
 export QT_LOGGING_RULES='*=false'
 
-# SSH: use my ssh-askpass, force it for consistency (see https://bugzilla.mindrot.org/show_bug.cgi?id=69)
-###export SSH_ASKPASS=ssh-askpass-wrapper
-###export SSH_ASKPASS_REQUIRE=force
+# SSH: use my ssh-askpass (ssh-agent needs some sort of GUI-based one)
+export SSH_ASKPASS=ssh-askpass-wrapper
 
 # Firefox: Fix stuck tooltips (https://bugzilla.mozilla.org/show_bug.cgi?id=1569439#c25)
 export MOZ_GTK_TITLEBAR_DECORATION=system
