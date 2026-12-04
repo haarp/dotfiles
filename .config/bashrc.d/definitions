@@ -193,7 +193,7 @@ function cert() {
 		pem="$(openssl s_client -connect "$host:$port" -servername "$host" </dev/null 2>/dev/null | openssl x509)"
 	fi
 
-	openssl x509 -noout -text -certopt no_sigdump,no_pubkey -fingerprint -sha256 <<< "$pem" || return 1
+	openssl x509 -noout -text -fingerprint -sha256 <<< "$pem" || return 1
 	openssl x509 -checkend 0 -noout <<< "$pem" &>/dev/null \
 		&& echo "Status: ${bg[g]}VALID${bg[x]} (not checking revocation!)" >&2 || echo "Status: ${bg[r]}INVALID${bg[x]}" >&2
 }
