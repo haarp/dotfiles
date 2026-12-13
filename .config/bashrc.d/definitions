@@ -511,31 +511,45 @@ function make2() (
 )
 comp_clone make make2
 
-# Configure kernel with menuconfig
+# Configure gentoo-kernel with nconfig
+# https://wiki.gentoo.org/wiki/Distribution_Kernel#Modifying_kernel_configuration
 function confkernel() (
-	cd /usr/src/linux \
-		&& make menuconfig
+	local ebuild version
+	ebuild="$(equery which sys-kernel/gentoo-kernel)"
+	version="${ebuild##*gentoo-kernel-}"
+	version="${version%%.ebuild}"
+	local conf="/etc/kernel/config.d/local.config"
+	local base="/etc/kernel/config.d/.baseline.config"
+
+	set -e
+
+	if [[ $EUID -ne 0 ]]; then
+		echo "Needs root rights!" >&2
+		return 1
+	fi
+
+	# get baseline config w/o local conf
+	[[ -e "$conf" ]] && mv "$conf" "$conf.bak"
+	ebuild "$ebuild" clean configure
+	cp "$(portageq envvar PORTAGE_TMPDIR)/portage/sys-kernel/gentoo-kernel-$version/work/modprep/.config" "$base"
+
+	# get config w/ local conf
+	[[ -e "$conf.bak" ]] && mv "$conf.bak" "$conf"
+	ebuild "$ebuild" clean configure
+	cd "$(portageq envvar PORTAGE_TMPDIR)/portage/sys-kernel/gentoo-kernel-$version/work/modprep"
+	echo "** Starting nconfig, save changes to .config!"
+	# manual changes on top
+	cp .config .config.old
+	make nconfig
+	if [[ .config -nt .config.old ]]; then
+		echo "** Saving config to $conf!"
+		cp "$conf"{,.old}
+		../linux-*/scripts/diffconfig -m "$base" .config | tee "$conf"
+	else
+		echo "** No changes detected"
+	fi
+	ebuild "$ebuild" clean
 )
-# Make and install kernel
-function makekernel() (
-	##cd /usr/src/linux && make2 && make modules_install && make install && emerge -av1 --jobs=4 @module-rebuild
-	cd /usr/src/linux && make2 && make2 modules_install && {
-		mv /efi/EFI/Gentoo/linux.old2.efi /efi/EFI/Gentoo/linux.old3.efi 2>/dev/null
-		mv /efi/EFI/Gentoo/linux.old1.efi /efi/EFI/Gentoo/linux.old2.efi 2>/dev/null
-		mv /efi/EFI/Gentoo/linux.old.efi /efi/EFI/Gentoo/linux.old1.efi 2>/dev/null
-		mv /efi/EFI/Gentoo/linux.efi /efi/EFI/Gentoo/linux.old.efi 2>/dev/null
-		cp -v arch/x86_64/boot/bzImage /efi/EFI/Gentoo/linux.efi;
-	} \
-	&& emerge -av1 --jobs=4 @module-rebuild
-)
-function makekernel2() {
-	cp -v -n "$(find /usr/src/linux-*/ -maxdepth 1 -name '.config' -printf '%T@ %p\n' \
-		| sort -r \
-		| head -n1 \
-		| cut -d' ' -f2-
-	)" /usr/src/linux/
-	makekernel
-}
 
 # Crappy make progress meter
 function makeprogress() {
