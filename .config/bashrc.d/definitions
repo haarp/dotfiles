@@ -931,52 +931,6 @@ function wtf() {
 }
 complete -c wtf
 
-# Activate Yubikey for current shell (note: xfce4-session usually starts gpg-agent, but without ssh support)
-# Source: https://florin.myip.org/blog/easy-multifactor-authentication-ssh-using-yubikey-neo-tokens
-# also: https://developers.yubico.com/PGP/Importing_keys.html
-function yubi() {
-	local SSH_AGENT_FILE="$HOME/.ssh/agent/ssh-agent-info"
-
-	if [[ $1 == "off" ]]; then	# Try to switch back to ssh-agent
-		source "$SSH_AGENT_FILE" >/dev/null
-		return
-
-	elif [[ $1 == "kill" ]]; then	# Restart scdaemon when it fucks up
-				# https://bugs.launchpad.net/serverguide/+bug/1569019/comments/6
-				# https://dev.gnupg.org/T1081
-		if pgrep -u "$USER" scdaemon >/dev/null; then
-			echo "Killing scdaemon..." >&2
-			##gpg-connect-agent "SCD KILLSCD" "SCD BYE" /bye
-			gpg-connect-agent "SCD RESET" "SCD BYE" /bye
-			for i in {3..1}; do echo -n "${i}.."; sleep 1; done; echo ""	# takes a while until it works again
-		fi
-		return
-	fi
-
-	# Remember ssh-agent values in case we want to switch back later
-	if [[ ! -e "$SSH_AGENT_FILE" ]]; then
-		echo "SSH_AGENT_PID=$SSH_AGENT_PID" > "$SSH_AGENT_FILE"
-		echo "SSH_AUTH_SOCK=$SSH_AUTH_SOCK" >> "$SSH_AGENT_FILE"
-	fi
-
-	grep -q SSH_AUTH_SOCK "$XDG_CACHE_HOME/gpg-agent-info" 2>/dev/null || {
-		echo "Killing ssh-less gpg-agent..." >&2
-		pkill -u "$USER" gpg-agent
-		while pgrep -u "$USER" gpg-agent >/dev/null; do	# wait until really gone
-			sleep 0.1
-		done
-	}
-
-	pgrep -u "$USER" gpg-agent >/dev/null || {
-		echo "Starting gpg-agent..." >&2
-		gpg-agent --daemon --enable-ssh-support > "$XDG_CACHE_HOME/gpg-agent-info"
-	}
-	source "$XDG_CACHE_HOME/gpg-agent-info" || return 1
-
-	gpg-connect-agent updatestartuptty /bye	# fix pinentry (see ~/.gnupg/gpg-agent.conf for details)
-}
-
-
 ### https://github.com/attogram/bash-screensavers
 # Terminal noise =D
 function noise() {
