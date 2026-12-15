@@ -458,7 +458,11 @@ fi
 
 ## Personal preferences
 [[ $- == *i* ]] && which tabs &>/dev/null && tabs -4
-which mcedit >/dev/null && export EDITOR="mcedit -d"	# see aliases below
+if which mcedit >/dev/null; then
+	export EDITOR="mcedit -d"	# see aliases below
+elif which nano >/dev/null; then
+	export EDITOR="nano"
+fi
 # FIXME: viewer in mc shows previous dir's terminal title
 export PAGER="less"
 
