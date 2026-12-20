@@ -58,6 +58,7 @@
 	# get lists
 	branches = branch -a
 	remotes = remote -v
+	staged = diff --cached
 	stashes = stash list
 	tags = tag
 
